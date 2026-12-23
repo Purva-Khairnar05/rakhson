@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Task Management</title>
+
+<style>
+body{font-family:Arial;background:#eee;padding:20px}
+.box{background:white;padding:20px;border-radius:10px}
+input,select,button{padding:10px;margin:5px}
+button{background:blue;color:white}
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+<h2>Task Management System</h2>
+<select id="role">
+<option>Admin</option><option>Employee</option>
+</select>
+<input id="user" placeholder="Username">
+<button onclick="login()">Login</button>
+<div id="app" hidden>
+
+<h3>Dashboard</h3>
+<p id="stats"></p>
+<input id="title" placeholder="Task Title">
+<input id="emp" placeholder="Employee">
+<select id="priority">
+<option>High</option><option>Medium</option><option>Low</option>
+</select>
+
+<input id="due" type="date">
+<button onclick="add()">Add Task</button>
+<input id="search" placeholder="Search" oninput="show()">
+<select id="filter" onchange="show()">
+<option>All</option><option>Pending</option>
+<option>In Progress</option><option>Completed</option>
+</select>
+
+<div id="list"></div>
+</div>
+</div>
+
+<script>
+let tasks=[],name="",role="";
+function login(){
+name=user.value;role=document.getElementById("role").value;
+if(!name)return alert("Enter username");
+app.hidden=false;show();
+}
+
+function add(){
+if(role!="Admin")return alert("Admin only");
+if(!title.value||!emp.value||!due.value)return alert("Fill fields");
+tasks.push({title:title.value,emp:emp.value,
+priority:priority.value,due:due.value,status:"Pending"});
+show();
+}
+
+function show(){
+let data=tasks.filter(t=>(role=="Admin"||t.emp==name)&&
+t.title.toLowerCase().includes(search.value.toLowerCase())&&
+(filter.value=="All"||t.status==filter.value));
+stats.innerText="Total: "+data.length+
+" | Completed: "+data.filter(t=>t.status=="Completed").length;
+list.innerHTML=data.map(t=>`<p>${t.title} - ${t.emp}
+- ${t.priority} - ${t.due}
+<select onchange="t.status=this.value;show()">
+<option>Pending</option><option>In Progress</option>
+<option>Completed</option></select></p>`).join("");
+}
+</script>
+</body>
+</html>
